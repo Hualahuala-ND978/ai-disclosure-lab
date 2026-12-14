@@ -1,4 +1,5 @@
 """Run the approved E batch, retaining the existing evaluation version and ledger."""
+import argparse
 import collections
 import concurrent.futures
 import csv
@@ -13,7 +14,6 @@ from functools import lru_cache
 
 import run
 
-VERSION = '9e097309087b99e23ee6'
 WORKERS = 6
 
 
@@ -179,7 +179,10 @@ def export(rows, ledger, folder):
         run.write_csv(path, h, records)
 
     for arm in 'AB':
-        with (folder / 'retry-4096' / (arm + '-complete.csv')).open(encoding='utf-8-sig', newline='') as f:
+        path = folder / 'retry-4096' / (arm + '-complete.csv')
+        if not path.exists():
+            continue
+        with path.open(encoding='utf-8-sig', newline='') as f:
             header, *records = csv.reader(f)
         assert header == run.HEADERS
         save(arm + '.csv', records)
@@ -208,39 +211,49 @@ def export(rows, ledger, folder):
     run.write_csv(out / 'E-coverage-gaps.csv', ['题号', '公司', '财年', '文档类型', '原因'], gap)
     run.write_csv(out / 'E-problems.csv', ['题号', '轮次', '状态', '最终回答为空', '错误或原因'], problems)
     run.write_file(out / 'E-raw.jsonl', ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in events).encode())
-    print('E', len(events), 'scheduled/on-scope out of 336; problems', len(problems),
+    print('E', len(events), f'scheduled/on-scope out of {3 * sum(row["doc_type"] == "10k" for row in rows)}; problems', len(problems),
           'tokens (response usage)', sum(r['total_tokens'] for r in events), flush=True)
     print('UTC usage', ledger.used.get(run.utc()[:10], 0), 'limit', ledger.limit, flush=True)
 
 
-def main(action):
+def main(action, ids):
     with (run.RUNS / '.lock').open('a') as f:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         version = run.digest(run.manifest())[:20]
-        assert version == VERSION
         rows = run.prepare()
         assert len(rows) == 150 and sum(r['doc_type'] == '10k' for r in rows) == 112
         quota = min(2_500_000, int(os.environ.get('DAILY_TOKEN_QUOTA', '2500000')))
-        ledger = run.Ledger(run.RUNS / 'requests.jsonl', version, quota)
-        folder = run.RUNS / version
+        eligible = {r['financebench_id'] for r in rows if r['doc_type'] == '10k'}
+        if ids - eligible:
+            raise run.StopRun(f'试跑题号无效：{sorted(ids - eligible)}')
+        run_id = run.digest({'version': version, 'ids': sorted(ids)})[:20] if ids else version
+        ledger = run.Ledger(run.RUNS / 'requests.jsonl', run_id, quota)
+        folder = run.RUNS / run_id
+        run.write_file(folder / 'manifest.json', json.dumps({
+            **run.manifest(), 'source_version': version, 'preview_ids': sorted(ids),
+        }, indent=2).encode())
+        print(f'E run {run_id}, source {version}', flush=True)
+        export_rows = [row for row in rows if not ids or row['financebench_id'] in ids]
         if action == 'report':
-            export(rows, ledger, folder)
+            export(export_rows, ledger, folder)
             return
         run.load_api_key()
         assert os.environ.get('SEC_USER_AGENT', '').strip()
-        jobs = [(r, k) for r, k in run.jobs(rows, set()) if k[1] == 'E' and r['doc_type'] == '10k' and k not in ledger.completed]
+        jobs = [(r, k) for r, k in run.jobs(export_rows, set()) if k[1] == 'E' and r['doc_type'] == '10k' and k not in ledger.completed]
         jobs.sort(key=lambda pair: pair[0]['doc_name'])
         print('Pending E runs:', len(jobs), flush=True)
         try:
             run_workers(jobs, ledger)
         finally:
-            export(rows, ledger, folder)
+            export(export_rows, ledger, folder)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2 or sys.argv[1] not in ('report', 'run'):
-        sys.exit('Usage: run_e_only.py report|run')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('report', 'run'))
+    parser.add_argument('--ids', nargs='+', type=lambda value: 'financebench_id_' + value.removeprefix('financebench_id_'))
+    args = parser.parse_args()
     try:
-        main(sys.argv[1])
+        main(args.action, set(args.ids or []))
     except (run.StopRun, KeyboardInterrupt) as exc:
         sys.exit(str(exc) or '已中断，进度已保存')

@@ -3,6 +3,7 @@
 import argparse
 import getpass
 import json
+import logging
 import re
 import sys
 from datetime import date, datetime
@@ -567,6 +568,35 @@ def request_answer(question, evidence, key, *, web=False, report=None):
     return send_payload(make_payload(question, evidence, web=web, report=report), key)
 
 
+KEYWORD_FORMAT = re.compile(r"[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+)*")
+LOGGER = logging.getLogger(__name__)
+
+
+def normalize_keywords(text):
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    text = text.replace("&", " and ").replace("%", " percent ")
+    return " ".join(re.sub(r"[^a-zA-Z0-9 -]", " ", text).split())
+
+
+def valid_keywords(text):
+    return (
+        len(text) <= 150
+        and KEYWORD_FORMAT.fullmatch(text) is not None
+        and re.search(r"[a-zA-Z]{2}", text) is not None
+    )
+
+
+def fallback_keywords(question):
+    from search_passages import terms
+
+    # terms uses the same word splitting and stopwords as report retrieval.
+    words = dict.fromkeys(word for word in terms(normalize_keywords(question)) if len(word) <= 35)
+    query = " ".join(list(words)[:8])
+    if len(query) > 150:
+        query = query[:151].rsplit(" ", 1)[0]
+    return query if valid_keywords(query) else "annual report"
+
+
 def request_keywords(question, key, *, report=None):
     scope = filing_label(report) if report else "Apple 2025 Form 10-K"
     response = send_payload({
@@ -581,16 +611,11 @@ def request_keywords(question, key, *, report=None):
         "max_output_tokens": 60,
         "store": False,
     }, key)
-    raw_keywords = re.sub(r"(?<=\d),(?=\d{3}\b)", "", answer_text(response))
-    keywords = " ".join(re.sub(r"[,;，；$]", " ", raw_keywords).split())
-    if (
-        response.get("status") != "completed"
-        or len(keywords) > 150
-        or not re.fullmatch(r"[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+)*", keywords)
-        or not re.search(r"[a-zA-Z]{2}", keywords)
-    ):
-        raise ValueError("模型未返回可用的英文检索词。")
-    return keywords
+    keywords = normalize_keywords(answer_text(response))
+    if response.get("status") == "completed" and valid_keywords(keywords):
+        return keywords
+    LOGGER.warning("英文检索词校验发生了回退，改用从问题提取的关键词。")
+    return fallback_keywords(question)
 
 
 def main():
