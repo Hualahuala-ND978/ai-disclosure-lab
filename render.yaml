@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ai-disclosure-lab
+    runtime: python
+    plan: free
+    buildCommand: python3 -m compileall -q local-app prototype research
+    startCommand: python3 local-app/serve.py --live
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SEC_USER_AGENT
+        sync: false
+      - key: PREVIEW_PASSWORD
+        generateValue: true

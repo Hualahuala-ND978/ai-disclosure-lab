@@ -1,0 +1,330 @@
+{
+  "3M_2018_10K": {
+    "company": "3M",
+    "cik": "0000066740",
+    "period_end": "2018-12-31",
+    "accession": "0001558370-19-000470"
+  },
+  "3M_2022_10K": {
+    "company": "3M",
+    "cik": "0000066740",
+    "period_end": "2022-12-31",
+    "accession": "0000066740-23-000014"
+  },
+  "ACTIVISIONBLIZZARD_2019_10K": {
+    "company": "Activision Blizzard",
+    "cik": "0000718877",
+    "period_end": "2019-12-31"
+  },
+  "ADOBE_2015_10K": {
+    "company": "Adobe",
+    "cik": "0000796343",
+    "period_end": "2015-11-27"
+  },
+  "ADOBE_2016_10K": {
+    "company": "Adobe",
+    "cik": "0000796343",
+    "period_end": "2016-12-02"
+  },
+  "ADOBE_2017_10K": {
+    "company": "Adobe",
+    "cik": "0000796343",
+    "period_end": "2017-12-01"
+  },
+  "ADOBE_2022_10K": {
+    "company": "Adobe",
+    "cik": "0000796343",
+    "period_end": "2022-12-02"
+  },
+  "AES_2022_10K": {
+    "company": "AES Corporation",
+    "cik": "0000874761",
+    "period_end": "2022-12-31"
+  },
+  "AMAZON_2017_10K": {
+    "company": "Amazon",
+    "cik": "0001018724",
+    "period_end": "2017-12-31"
+  },
+  "AMAZON_2019_10K": {
+    "company": "Amazon",
+    "cik": "0001018724",
+    "period_end": "2019-12-31"
+  },
+  "AMCOR_2020_10K": {
+    "company": "Amcor",
+    "cik": "0001748790",
+    "period_end": "2020-06-30"
+  },
+  "AMCOR_2023_10K": {
+    "company": "Amcor",
+    "cik": "0001748790",
+    "period_end": "2023-06-30"
+  },
+  "AMD_2015_10K": {
+    "company": "AMD",
+    "cik": "0000002488",
+    "period_end": "2015-12-26",
+    "accession": "0000002488-16-000111"
+  },
+  "AMD_2022_10K": {
+    "company": "AMD",
+    "cik": "0000002488",
+    "period_end": "2022-12-31",
+    "accession": "0000002488-23-000047"
+  },
+  "AMERICANEXPRESS_2022_10K": {
+    "company": "American Express",
+    "cik": "0000004962",
+    "period_end": "2022-12-31"
+  },
+  "AMERICANWATERWORKS_2020_10K": {
+    "company": "American Water Works",
+    "cik": "0001410636",
+    "period_end": "2020-12-31"
+  },
+  "AMERICANWATERWORKS_2021_10K": {
+    "company": "American Water Works",
+    "cik": "0001410636",
+    "period_end": "2021-12-31"
+  },
+  "AMERICANWATERWORKS_2022_10K": {
+    "company": "American Water Works",
+    "cik": "0001410636",
+    "period_end": "2022-12-31"
+  },
+  "BESTBUY_2017_10K": {
+    "company": "Best Buy",
+    "cik": "0000764478",
+    "period_end": "2017-01-28"
+  },
+  "BESTBUY_2019_10K": {
+    "company": "Best Buy",
+    "cik": "0000764478",
+    "period_end": "2019-02-02"
+  },
+  "BESTBUY_2023_10K": {
+    "company": "Best Buy",
+    "cik": "0000764478",
+    "period_end": "2023-01-28"
+  },
+  "BLOCK_2016_10K": {
+    "company": "Block",
+    "cik": "0001512673",
+    "period_end": "2016-12-31"
+  },
+  "BLOCK_2020_10K": {
+    "company": "Block",
+    "cik": "0001512673",
+    "period_end": "2020-12-31"
+  },
+  "BOEING_2018_10K": {
+    "company": "Boeing",
+    "cik": "0000012927",
+    "period_end": "2018-12-31"
+  },
+  "BOEING_2022_10K": {
+    "company": "Boeing",
+    "cik": "0000012927",
+    "period_end": "2022-12-31"
+  },
+  "COCACOLA_2017_10K": {
+    "company": "Coca-Cola",
+    "cik": "0000021344",
+    "period_end": "2017-12-31",
+    "accession": "0000021344-18-000008"
+  },
+  "COCACOLA_2021_10K": {
+    "company": "Coca-Cola",
+    "cik": "0000021344",
+    "period_end": "2021-12-31",
+    "accession": "0000021344-22-000009"
+  },
+  "COCACOLA_2022_10K": {
+    "company": "Coca-Cola",
+    "cik": "0000021344",
+    "period_end": "2022-12-31",
+    "accession": "0000021344-23-000011"
+  },
+  "CORNING_2020_10K": {
+    "company": "Corning",
+    "cik": "0000024741",
+    "period_end": "2020-12-31"
+  },
+  "CORNING_2021_10K": {
+    "company": "Corning",
+    "cik": "0000024741",
+    "period_end": "2021-12-31"
+  },
+  "CORNING_2022_10K": {
+    "company": "Corning",
+    "cik": "0000024741",
+    "period_end": "2022-12-31"
+  },
+  "COSTCO_2021_10K": {
+    "company": "Costco",
+    "cik": "0000909832",
+    "period_end": "2021-08-29"
+  },
+  "CVSHEALTH_2018_10K": {
+    "company": "CVS Health",
+    "cik": "0000064803",
+    "period_end": "2018-12-31"
+  },
+  "CVSHEALTH_2022_10K": {
+    "company": "CVS Health",
+    "cik": "0000064803",
+    "period_end": "2022-12-31"
+  },
+  "GENERALMILLS_2019_10K": {
+    "company": "General Mills",
+    "cik": "0000040704",
+    "period_end": "2019-05-26"
+  },
+  "GENERALMILLS_2020_10K": {
+    "company": "General Mills",
+    "cik": "0000040704",
+    "period_end": "2020-05-31"
+  },
+  "GENERALMILLS_2022_10K": {
+    "company": "General Mills",
+    "cik": "0000040704",
+    "period_end": "2022-05-29"
+  },
+  "JOHNSON_JOHNSON_2022_10K": {
+    "company": "Johnson & Johnson",
+    "cik": "0000200406",
+    "period_end": "2023-01-01"
+  },
+  "JPMORGAN_2022_10K": {
+    "company": "JPMorgan",
+    "cik": "0000019617",
+    "period_end": "2022-12-31"
+  },
+  "KRAFTHEINZ_2019_10K": {
+    "company": "Kraft Heinz",
+    "cik": "0001637459",
+    "period_end": "2019-12-28"
+  },
+  "LOCKHEEDMARTIN_2020_10K": {
+    "company": "Lockheed Martin",
+    "cik": "0000936468",
+    "period_end": "2020-12-31"
+  },
+  "LOCKHEEDMARTIN_2021_10K": {
+    "company": "Lockheed Martin",
+    "cik": "0000936468",
+    "period_end": "2021-12-31"
+  },
+  "LOCKHEEDMARTIN_2022_10K": {
+    "company": "Lockheed Martin",
+    "cik": "0000936468",
+    "period_end": "2022-12-31"
+  },
+  "MGMRESORTS_2018_10K": {
+    "company": "MGM Resorts",
+    "cik": "0000789570",
+    "period_end": "2018-12-31"
+  },
+  "MGMRESORTS_2020_10K": {
+    "company": "MGM Resorts",
+    "cik": "0000789570",
+    "period_end": "2020-12-31"
+  },
+  "MGMRESORTS_2022_10K": {
+    "company": "MGM Resorts",
+    "cik": "0000789570",
+    "period_end": "2022-12-31"
+  },
+  "MICROSOFT_2016_10K": {
+    "company": "Microsoft",
+    "cik": "0000789019",
+    "period_end": "2016-06-30"
+  },
+  "MICROSOFT_2023_10K": {
+    "company": "Microsoft",
+    "cik": "0000789019",
+    "period_end": "2023-06-30"
+  },
+  "NETFLIX_2015_10K": {
+    "company": "Netflix",
+    "cik": "0001065280",
+    "period_end": "2015-12-31"
+  },
+  "NETFLIX_2017_10K": {
+    "company": "Netflix",
+    "cik": "0001065280",
+    "period_end": "2017-12-31"
+  },
+  "NIKE_2018_10K": {
+    "company": "Nike",
+    "cik": "0000320187",
+    "period_end": "2018-05-31"
+  },
+  "NIKE_2019_10K": {
+    "company": "Nike",
+    "cik": "0000320187",
+    "period_end": "2019-05-31"
+  },
+  "NIKE_2021_10K": {
+    "company": "Nike",
+    "cik": "0000320187",
+    "period_end": "2021-05-31"
+  },
+  "NIKE_2023_10K": {
+    "company": "Nike",
+    "cik": "0000320187",
+    "period_end": "2023-05-31"
+  },
+  "PAYPAL_2022_10K": {
+    "company": "Paypal",
+    "cik": "0001633917",
+    "period_end": "2022-12-31"
+  },
+  "PEPSICO_2021_10K": {
+    "company": "PepsiCo",
+    "cik": "0000077476",
+    "period_end": "2021-12-25"
+  },
+  "PEPSICO_2022_10K": {
+    "company": "PepsiCo",
+    "cik": "0000077476",
+    "period_end": "2022-12-31"
+  },
+  "PFIZER_2021_10K": {
+    "company": "Pfizer",
+    "cik": "0000078003",
+    "period_end": "2021-12-31"
+  },
+  "ULTABEAUTY_2023_10K": {
+    "company": "Ulta Beauty",
+    "cik": "0001403568",
+    "period_end": "2023-01-28",
+    "accession": "0001558370-23-004581"
+  },
+  "VERIZON_2021_10K": {
+    "company": "Verizon",
+    "cik": "0000732712",
+    "period_end": "2021-12-31"
+  },
+  "VERIZON_2022_10K": {
+    "company": "Verizon",
+    "cik": "0000732712",
+    "period_end": "2022-12-31"
+  },
+  "WALMART_2018_10K": {
+    "company": "Walmart",
+    "cik": "0000104169",
+    "period_end": "2018-01-31"
+  },
+  "WALMART_2019_10K": {
+    "company": "Walmart",
+    "cik": "0000104169",
+    "period_end": "2019-01-31"
+  },
+  "WALMART_2020_10K": {
+    "company": "Walmart",
+    "cik": "0000104169",
+    "period_end": "2020-01-31"
+  }
+}

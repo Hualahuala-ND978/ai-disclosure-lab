@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上市公司年报研究</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f5ef; color: #19332f; font: 16px/1.65 Inter, system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: clamp(26px, 7vw, 64px) 20px; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.04em; margin: 0; }
+.report { color: #4d635e; margin: 0 0 28px; }
+form, #result, #filing-picker { background: white; border: 1px solid #d8dfd7; border-radius: 16px; padding: clamp(16px, 4vw, 28px); }
+label { display: block; font-weight: 650; margin-bottom: 6px; }
+textarea, input, select { width: 100%; font: inherit; color: inherit; border: 1px solid #9aaba1; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; background: white; }
+textarea { min-height: 82px; resize: vertical; }
+details { margin-bottom: 16px; }
+details label { margin-top: 10px; }
+details input { margin-bottom: 0; }
+.search-terms { margin: 0 0 10px; color: #4d635e; font-size: .9rem; overflow-wrap: anywhere; }
+button { background: #145e4b; color: white; border: none; border-radius: 8px; font: inherit; font-weight: 650; padding: 10px 24px; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+#company-search, #filing-picker { margin-bottom: 16px; }
+#filing-picker form { border: 0; border-radius: 0; padding: 0; margin-bottom: 16px; }
+#report-context { margin-bottom: 12px; }
+#sample-button { margin-left: 8px; background: #e8efe9; color: #145e4b; }
+#status { margin: 16px 0; }
+#result h2 { margin: 0 0 10px; font-size: 1.25rem; }
+#answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+a { color: #145e4b; }
+#sources { padding-left: 22px; }
+#revenue { margin-top: 24px; background: white; border: 1px solid #d8dfd7; border-radius: 16px; padding: clamp(16px, 4vw, 28px); }
+#revenue summary { font-weight: 650; cursor: pointer; }
+#revenue h2 { font-size: 1.1rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px; border-bottom: 1px solid #d8dfd7; text-align: right; white-space: nowrap; }
+th:first-child { text-align: left; white-space: normal; }
+caption { text-align: left; color: #4d635e; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>上市公司年报研究</h1>
+  <p class="report">SEC 年报 · Form 10-K、20-F、40-F</p>
+  <form id="company-search">
+    <label for="company-query">搜索公司</label>
+    <input id="company-query" maxlength="100" required placeholder="英文公司名、股票代码或 SEC CIK">
+    <button type="submit">搜索</button>
+    <button id="sample-button" type="button">打开 Apple 演示</button>
+    <p id="company-status" class="search-terms" role="status"></p>
+    <div id="company-results" hidden>
+      <label for="company-select">选择公司</label>
+      <select id="company-select"></select>
+    </div>
+  </form>
+  <section id="filing-picker" hidden>
+    <form id="year-filter">
+      <label for="filing-year">报告期结束年份（选填）</label>
+      <input id="filing-year" inputmode="numeric" pattern="(19|20)[0-9]{2}" maxlength="4" placeholder="例如 2025">
+      <button type="submit">筛选年报</button>
+    </form>
+    <label for="filing-select">选择年报</label>
+    <select id="filing-select" disabled></select>
+    <p id="filing-status" class="search-terms" role="status"></p>
+  </section>
+  <p id="report-context" class="report" hidden>
+    <strong id="report-label"></strong> · <a id="report-link" target="_blank" rel="noopener noreferrer">打开年报原文</a>
+  </p>
+  <form id="question-form" hidden>
+    <label for="question">你的问题</label>
+    <textarea id="question" autocomplete="off" maxlength="1000" aria-describedby="question-shortcuts" required></textarea>
+    <p id="question-shortcuts" class="search-terms">Enter 提问 · Shift + Enter 换行</p>
+    <details>
+      <summary>英文检索词（选填）</summary>
+      <label for="keywords">手动指定检索词</label>
+      <input id="keywords" maxlength="150" placeholder="例如 tariffs supply chain">
+    </details>
+    <button type="submit">提问</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title">回答</h2>
+    <p id="search-terms" class="search-terms" hidden></p>
+    <div id="answer"></div>
+    <div id="source-section" hidden>
+      <h3>原文出处</h3>
+      <ol id="sources"></ol>
+    </div>
+  </section>
+  <details id="revenue" hidden>
+    <summary>查看三年业务收入</summary>
+    <p id="revenue-status" role="status"></p>
+    <div id="revenue-content" hidden>
+      <div class="table-scroll"><table id="revenue-amounts"><caption>净销售额（百万美元）</caption></table></div>
+      <h2 id="growth-title">同比增长</h2>
+      <div class="table-scroll"><table id="revenue-growth" aria-labelledby="growth-title"></table></div>
+      <p><a id="revenue-source" target="_blank" rel="noopener noreferrer"></a></p>
+    </div>
+  </details>
+</main>
+<script>
+const revenue = document.getElementById('revenue');
+const revenueContent = document.getElementById('revenue-content');
+const revenueStatus = document.getElementById('revenue-status');
+const numberFormat = new Intl.NumberFormat('zh-CN');
+const growthFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const categoryNames = {
+  'Wearables, Home and Accessories': '可穿戴设备、家居及配件',
+  Services: '服务',
+  'Total net sales': '净销售额合计'
+};
+
+function fillTable(id, columns, categories, values) {
+  const table = document.getElementById(id);
+  for (const section of table.querySelectorAll('thead, tbody')) section.remove();
+  const header = table.createTHead().insertRow();
+  for (const title of ['业务', ...columns]) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = title;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const category of categories) {
+    const row = body.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = categoryNames[category.name] || category.name;
+    row.append(label);
+    for (const value of values(category)) row.insertCell().textContent = value;
+  }
+}
+
+revenue.addEventListener('toggle', async () => {
+  if (!revenue.open || !revenueContent.hidden || revenueStatus.dataset.loading) return;
+  revenueStatus.dataset.loading = 'true';
+  revenueStatus.textContent = '正在读取分类收入表…';
+  try {
+    const response = await fetch('/revenue');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    fillTable('revenue-amounts', data.years, data.categories, category => category.amounts.map(value => numberFormat.format(value)));
+    fillTable('revenue-growth', data.years.slice(1).map((year, index) => year + ' 对比 ' + data.years[index]), data.categories,
+      category => category.growth.map(value => growthFormat.format(value) + '%'));
+    const source = document.getElementById('revenue-source');
+    source.href = data.citation.url;
+    source.textContent = 'Apple 2025 Form 10-K · 第 ' + data.citation.printed_page + ' 页';
+    revenueContent.hidden = false;
+    revenueStatus.textContent = '';
+  } catch {
+    revenueStatus.textContent = '无法载入收入数据。可收起后重新展开。';
+  } finally {
+    delete revenueStatus.dataset.loading;
+  }
+});
+
+const form = document.getElementById('question-form');
+const statusLine = document.getElementById('status');
+const result = document.getElementById('result');
+const button = form.querySelector('button');
+const companySearch = document.getElementById('company-search');
+const companyStatus = document.getElementById('company-status');
+const companyResults = document.getElementById('company-results');
+const companySelect = document.getElementById('company-select');
+const filingPicker = document.getElementById('filing-picker');
+const filingSelect = document.getElementById('filing-select');
+const filingYear = document.getElementById('filing-year');
+const filingStatus = document.getElementById('filing-status');
+const reportContext = document.getElementById('report-context');
+let reports = [];
+let currentFiling = null;
+let filingYearFilter = '';
+let selectionVersion = 0;
+
+async function fetchJson(path, options) {
+  const response = await fetch(path, options);
+  const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (contentType !== 'application/json' && !contentType.endsWith('+json')) {
+    if (response.status === 404 || response.status === 405) {
+      throw new Error('当前本地服务没有这个接口。请用最新版 serve.py 重启后刷新网页。');
+    }
+    throw new Error('本地接口返回了网页或其他非 JSON 格式，请确认打开的是年报工具的地址。');
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('本地接口返回的 JSON 无法读取，请重试。');
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('本地接口返回的数据格式不正确。');
+  }
+  if (!response.ok) throw new Error(data.error || '请求失败，请重试。');
+  return data;
+}
+
+function updateReport(report, sample = false) {
+  selectionVersion += 1;
+  currentFiling = report && !sample
+    ? {cik: companySelect.value, id: report.id, year: filingYearFilter}
+    : null;
+  form.hidden = !report;
+  reportContext.hidden = !report;
+  result.hidden = true;
+  statusLine.textContent = '';
+  revenue.hidden = !sample;
+  if (report) {
+    document.getElementById('report-label').textContent =
+      report.company + ' · ' + report.form + ' · 报告期末 ' + (report.report_period_end || '未提供');
+    document.getElementById('report-link').href = report.source_url;
+  }
+}
+
+async function loadFilings() {
+  const cik = companySelect.value;
+  const year = filingYear.value.trim();
+  updateReport(null);
+  const version = selectionVersion;
+  filingPicker.hidden = false;
+  filingSelect.disabled = true;
+  filingSelect.replaceChildren(new Option('选择一份报告', ''));
+  filingStatus.textContent = '正在读取申报清单…';
+  try {
+    const data = await fetchJson('/filings?' + new URLSearchParams({cik, year}));
+    if (version !== selectionVersion) return;
+    reports = data.reports;
+    filingYearFilter = year;
+    for (const report of reports) {
+      filingSelect.add(new Option(
+        report.form + ' · 报告期末 ' + (report.report_period_end || '未提供') + ' · 提交 ' + report.filing_date, report.id
+      ));
+    }
+    filingSelect.disabled = reports.length === 0;
+    filingStatus.textContent = reports.length ? '' : '这个范围没有可读取的 SEC 年报。可试试其他年份。';
+  } catch (error) {
+    if (version === selectionVersion) filingStatus.textContent = error.message;
+  }
+}
+
+companySearch.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  updateReport(null);
+  const version = selectionVersion;
+  companyResults.hidden = true;
+  filingPicker.hidden = true;
+  filingYear.value = '';
+  companyStatus.textContent = '正在搜索 SEC 公司目录…';
+  try {
+    const data = await fetchJson('/companies?' + new URLSearchParams({q: document.getElementById('company-query').value}));
+    if (version !== selectionVersion) return;
+    companySelect.replaceChildren();
+    for (const company of data.companies) {
+      companySelect.add(new Option([company.ticker, company.name].filter(Boolean).join(' · '), company.cik));
+    }
+    companyResults.hidden = !companySelect.options.length;
+    companyStatus.textContent = companySelect.options.length ? '' : '没有找到公司。可试试准确的英文名、股票代码或 CIK。';
+    if (companySelect.options.length) await loadFilings();
+  } catch (error) {
+    if (version === selectionVersion) companyStatus.textContent = error.message;
+  }
+});
+companySelect.addEventListener('change', () => {
+  filingYear.value = '';
+  loadFilings();
+});
+document.getElementById('year-filter').addEventListener('submit', (event) => {
+  event.preventDefault();
+  loadFilings();
+});
+filingSelect.addEventListener('change', () => {
+  updateReport(reports.find(report => report.id === filingSelect.value));
+});
+document.getElementById('sample-button').addEventListener('click', () => {
+  companyResults.hidden = true;
+  filingPicker.hidden = true;
+  companyStatus.textContent = '';
+  updateReport({
+    company: 'Apple', form: '10-K', report_period_end: '2025-09-27',
+    source_url: 'https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm'
+  }, true);
+});
+
+document.getElementById('question').addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!button.disabled && !event.repeat) form.requestSubmit(button);
+});
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (button.disabled) return;
+  const version = selectionVersion;
+  result.hidden = true;
+  button.disabled = true;
+  statusLine.textContent = '正在查找年报证据…';
+  try {
+    const data = await fetchJson('/ask', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        question: document.getElementById('question').value,
+        keywords: document.getElementById('keywords').value,
+        ...(currentFiling ? {filing: currentFiling} : {})
+      })
+    });
+    if (version !== selectionVersion) return;
+    document.getElementById('result-title').textContent = data.preview ? '检索预览 · 年报片段' : '回答';
+    document.getElementById('answer').textContent = data.answer;
+    const terms = document.getElementById('search-terms');
+    terms.textContent = data.keywords ? '本次检索词 · ' + data.keywords : '';
+    terms.hidden = !data.keywords;
+    const sources = document.getElementById('sources');
+    sources.replaceChildren();
+    for (const citation of data.citations) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = citation.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = citation.label || (citation.printed_page ? '第 ' + citation.printed_page + ' 页' : '片段 ' + citation.passage_id);
+      item.append(link);
+      sources.append(item);
+    }
+    document.getElementById('source-section').hidden = !sources.children.length;
+    statusLine.textContent = '';
+    result.hidden = false;
+  } catch (error) {
+    if (version === selectionVersion) statusLine.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
