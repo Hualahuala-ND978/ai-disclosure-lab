@@ -102,6 +102,8 @@ class Web:
 
         def transport(payload, key):
             stage = "keywords" if payload["input"] == question.strip() else "answer"
+            if stage == "answer" and payload["max_output_tokens"] == ai.ANSWER_RETRY_MAX_OUTPUT_TOKENS:
+                stage = "answer_retry"
             return ledger.call(job, stage, payload, list(snippets), SEND)
 
         filing = {k: selected[k] for k in ("cik", "id", "year")}

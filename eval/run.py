@@ -105,7 +105,8 @@ def run_one(ledger, web, row, key):
             response = {"reason": str(exc)}
     calls = [v for (k, stage), v in ledger.requests.items() if k == key]
     if any(call["raw"]["status"] != "completed" for call in calls):
-        status = "incomplete"
+        if arm != "E" or not response.get("answer", "").strip():
+            status = "incomplete"
     event = {**job, "event": "result", "status": status, "selected": selection,
              "response": response, "request_ids": [c["request_id"] for c in calls],
              "total_tokens": sum(c["usage"]["total_tokens"] for c in calls),

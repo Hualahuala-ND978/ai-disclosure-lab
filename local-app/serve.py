@@ -24,6 +24,7 @@ from first_ai_call import (
     annual_gross_margins,
     annual_segment_profit_question,
     answer_text,
+    answer_was_truncated,
     apple_may_repurchase_answer,
     apple_net_income_ranking_answer,
     azure_annual_growth_answer,
@@ -656,16 +657,20 @@ def handler_for(report_path, key, port, edgar=None, *, public_origin=None, previ
                 self.respond_json(502, {"error": f"{stage}时，连接模型接口失败或超时。"})
                 return
             answer = answer_text(result)
-            if result.get("status") != "completed" or not answer:
+            truncated = answer_was_truncated(result)
+            if not truncated and (result.get("status") != "completed" or not answer):
                 self.respond_json(502, {"error": "模型未返回完整回答。"})
                 return
             citations = report_citations(answer, evidence)
-            if report and not citations:
+            if report and not citations and not truncated:
                 answer = "这次没有找到可核实的原文出处。你可以换个问法，或打开选中的年报查阅。"
             if report:
                 for citation in citations:
                     citation["label"] = f"{filing_label(report)} · {citation['passage_id']}"
-            self.respond_json(200, {"answer": format_web_answer(answer, citations), "citations": citations, "keywords": keywords})
+            answer = format_web_answer(answer, citations)
+            if truncated:
+                answer = f"{answer}\n\n回答被截断。".strip()
+            self.respond_json(200, {"answer": answer, "citations": citations, "keywords": keywords})
 
     return Handler
 

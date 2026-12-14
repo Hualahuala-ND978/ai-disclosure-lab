@@ -564,8 +564,31 @@ def send_payload(payload, key):
         return json.load(response)
 
 
+def answer_was_truncated(response):
+    return response.get("status") == "incomplete" and (
+        response.get("incomplete_details") or {}
+    ).get("reason") == "max_output_tokens"
+
+
+ANSWER_RETRY_MAX_OUTPUT_TOKENS = 800
+
+
 def request_answer(question, evidence, key, *, web=False, report=None):
-    return send_payload(make_payload(question, evidence, web=web, report=report), key)
+    payload = make_payload(question, evidence, web=web, report=report)
+    first = send_payload(payload, key)
+    if not answer_was_truncated(first):
+        return first
+
+    try:
+        second = send_payload({**payload, "max_output_tokens": ANSWER_RETRY_MAX_OUTPUT_TOKENS}, key)
+    except (OSError, json.JSONDecodeError) as error:
+        LOGGER.warning("回答截断后重试失败（%s），保留首轮内容。", type(error).__name__)
+        return first
+    if answer_text(second).strip() and (
+        second.get("status") == "completed" or answer_was_truncated(second)
+    ):
+        return second
+    return first
 
 
 KEYWORD_FORMAT = re.compile(r"[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+)*")
