@@ -5,6 +5,7 @@ import concurrent.futures
 import csv
 import fcntl
 import json
+import logging
 import multiprocessing
 import os
 import sys
@@ -22,11 +23,10 @@ class ThrottledEdgar(run.RetryingEdgar):
         super().__init__(agent)
         self.gate, self.last = gate, last
 
-    def fetch(self, url, accept, limit):
+    def wait_for_request_slot(self):
         with self.gate:
             time.sleep(max(0, self.last.value + .21 - time.monotonic()))
             self.last.value = time.monotonic()
-        return super().fetch(url, accept, limit)
 
     @lru_cache(maxsize=8)
     def report_html(self, source_url):
@@ -57,6 +57,7 @@ class RemoteLedger:
 
 
 def worker(pipe, gate, last):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     web = run.Web(ThrottledEdgar(os.environ['SEC_USER_AGENT'], gate, last), os.environ['OPENAI_API_KEY'])
     while job := pipe.recv():
         row, key, selection = job

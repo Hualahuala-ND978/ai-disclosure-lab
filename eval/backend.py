@@ -3,9 +3,7 @@ import io
 import json
 import re
 import sys
-import time
 from unittest.mock import patch
-from urllib.error import HTTPError
 from urllib.parse import urlencode
 
 from dataset import ROOT
@@ -23,15 +21,7 @@ RETRIEVE = ai.filing_evidence
 MAPPING = json.loads((ROOT / "filings.json").read_text())
 
 
-class RetryingEdgar(EdgarClient):
-    def fetch(self, url, accept, limit):
-        for attempt in range(6):
-            try:
-                return super().fetch(url, accept, limit)
-            except HTTPError as exc:
-                if attempt == 5 or not (exc.code == 429 or 500 <= exc.code < 600):
-                    raise
-                time.sleep(2 ** attempt)
+RetryingEdgar = EdgarClient
 
 
 class Web:

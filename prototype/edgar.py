@@ -5,14 +5,37 @@ Run against SEC: SEC_USER_AGENT='Your Name your@email.com' python3 edgar.py --li
 """
 
 import json
+import logging
 import os
 import re
+import ssl
 import sys
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
+from http.client import IncompleteRead
 from pathlib import Path
 from threading import Lock
 from time import monotonic, sleep, time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+
+LOGGER = logging.getLogger(__name__)
+MAX_RETRIES = 3
+REQUEST_INTERVAL = 0.21
+RETRYABLE_HTTP = {429, 500, 502, 503, 504}
+_request_gate = Lock()
+_last_request = 0.0
+
+
+def retry_after_seconds(error):
+    value = error.headers.get("Retry-After") if isinstance(error, HTTPError) and error.headers else None
+    if not value:
+        return 0.0
+    try:
+        return max(0.0, float(value)) if value.isdigit() else max(0.0, parsedate_to_datetime(value).timestamp() - time())
+    except (ValueError, TypeError, OverflowError):
+        return 0.0
 
 
 CIK = "0000320193"  # Apple, used only as an initial test company.
@@ -37,22 +60,60 @@ class EdgarClient:
     def __init__(self, user_agent, company_index=None):
         self.user_agent = user_agent
         self.company_index = company_index
-        self.lock = Lock()
-        self.last_request = 0
+
+    def wait_for_request_slot(self):
+        global _last_request
+        with _request_gate:
+            sleep(max(0, _last_request + REQUEST_INTERVAL - monotonic()))
+            _last_request = monotonic()
 
     def fetch(self, url, accept, limit):
         request = Request(url, headers={"User-Agent": self.user_agent, "Accept": accept})
-        with self.lock:
-            sleep(max(0, self.last_request + 0.2 - monotonic()))
-            self.last_request = monotonic()
-            with urlopen(request, timeout=20) as response:
+        for retries in range(MAX_RETRIES + 1):
+            try:
+                body = self.fetch_once(request, accept, limit)
+            except (OSError, ValueError, IncompleteRead) as error:
+                status = getattr(error, "code", getattr(error, "http_status", None))
+                underlying = error.reason if isinstance(error, URLError) and not isinstance(error, HTTPError) else error
+                if isinstance(error, HTTPError):
+                    retryable = status in RETRYABLE_HTTP
+                else:
+                    retryable = isinstance(underlying, (OSError, IncompleteRead)) and not isinstance(
+                        underlying, (ssl.SSLCertVerificationError, FileNotFoundError, PermissionError)
+                    )
+                delay = max(2 ** retries, retry_after_seconds(error))
+                retrying = retryable and retries < MAX_RETRIES and delay <= 60
+                LOGGER.warning(
+                    "SEC read %s error=%s: %s http_status=%s retries=%d retry_delay_s=%s",
+                    url, type(underlying).__name__, underlying, status if status is not None else "unavailable",
+                    retries, delay if retrying else "none",
+                )
+                if not retrying:
+                    if isinstance(error, IncompleteRead):
+                        raise EdgarResponseError("SEC 文件下载不完整。") from error
+                    raise
+                if isinstance(error, HTTPError):
+                    error.close()
+                sleep(delay)
+            else:
+                if retries:
+                    LOGGER.info("SEC read recovered %s retries=%d", url, retries)
+                return body
+
+    def fetch_once(self, request, accept, limit):
+        self.wait_for_request_slot()
+        with urlopen(request, timeout=20) as response:
+            try:
                 if accept == "application/json":
                     content_type = response.headers.get_content_type()
                     if content_type != "application/json" and not content_type.endswith("+json"):
                         raise EdgarResponseError("SEC 应返回 JSON，但返回了网页或其他格式。")
                 body = response.read(limit + 1)
-        if len(body) > limit:
-            raise ValueError("SEC 文件超过此版本的大小限制。")
+                if len(body) > limit:
+                    raise EdgarResponseError("SEC 文件超过此版本的大小限制。")
+            except (OSError, ValueError, IncompleteRead) as error:
+                error.http_status = getattr(response, "status", None)
+                raise
         return body
 
     @lru_cache(maxsize=32)
