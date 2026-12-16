@@ -3,11 +3,14 @@
 Run after extraction: python3 search_passages.py "What does the report say about risks?"
 """
 
+import csv
 import json
 import math
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
+from pathlib import Path
 
 from extract_passages import OUTPUT_FILE
 
@@ -28,24 +31,134 @@ def terms(text):
     ]
 
 
+
+WORD_FORMS = {
+    "accrued": "accrue", "accruing": "accrue",
+    "amortized": "amortize", "amortizing": "amortize",
+    "capitalized": "capitalize", "capitalizing": "capitalize",
+    "cyclical": "cyclic", "cyclicality": "cyclic", "cyclically": "cyclic",
+    "depreciated": "depreciate", "depreciating": "depreciate",
+    "earned": "earn", "earning": "earnings",
+    "financed": "finance", "funded": "fund", "funding": "fund",
+    "increased": "increase", "increasing": "increase",
+    "decreased": "decrease", "decreasing": "decrease",
+    "invested": "invest", "investing": "invest",
+    "operated": "operate", "operating": "operate",
+    "percent": "percentage",
+    "provided": "provide", "providing": "provide",
+    "purchased": "purchase", "purchasing": "purchase",
+    "spent": "spend", "spending": "spend",
+    "used": "use", "using": "use",
+}
+SINGULAR_EXCEPTIONS = {"earnings", "news", "sales", "series", "species", "yes"}
+
+
+@lru_cache(maxsize=16384)
+def word_form(word):
+    if word in WORD_FORMS:
+        return WORD_FORMS[word]
+    if len(word) <= 3 or not word.isalpha() or word in SINGULAR_EXCEPTIONS:
+        return word
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith(("ches", "shes", "sses", "xes", "zes")):
+        return word[:-2]
+    if word.endswith("s") and not word.endswith(("ss", "us", "is", "ics", "ous", "as")):
+        return word[:-1]
+    return word
+
+
+def phrase_words(text):
+    # Keep abbreviated phrases intact until they can be recognized as a group.
+    text = text.lower().replace("&", " and ").replace("%", " percent ")
+    return tuple(word_form(word) for word in re.findall(r"[a-z0-9]+|[;|\n]", text))
+
+
+@lru_cache(maxsize=1)
+def synonym_index():
+    groups = {}
+    path = Path(__file__).with_name("v2-同义词表.csv")
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        for row in csv.DictReader(file):
+            group = row["标准写法"]
+            for text in (group, row["等价写法"]):
+                variant = phrase_words(text)
+                old_group = groups.setdefault(variant, group)
+                if old_group != group:
+                    raise ValueError(f"Synonym phrase appears in multiple groups: {text}")
+    return groups, max(map(len, groups))
+
+
+def _percent_margin(words_after):
+    # A bare gross margin label is ambiguous when a directly attached value is a rate.
+    value = []
+    for token in words_after[:8]:
+        if token in {";", "\n"}:
+            break
+        if token != "|":
+            value.append(token)
+    if value[:1] == ["was"]:
+        value.pop(0)
+    index = 0
+    while index < len(value) and value[index].isdigit():
+        index += 1
+    return index > 0 and value[index:index + 1] == ["percentage"]
+
+
+def retrieval_counts(text):
+    """Count ordinary words and each spelling of a matched synonym group."""
+    phrases, max_width = synonym_index()
+    words = phrase_words(text)
+    counts = Counter()
+    offset = 0
+    while offset < len(words):
+        for width in range(min(max_width, len(words) - offset), 0, -1):
+            variant = words[offset:offset + width]
+            group = phrases.get(variant)
+            if group is None:
+                continue
+            if variant == ("gross", "margin") and _percent_margin(words[offset + width:]):
+                group = "gross margin percentage"
+                variant += ("percentage",)
+            counts[(group, variant)] += 1
+            offset += width
+            break
+        else:
+            word = words[offset]
+            if word not in STOPWORDS and len(word) > 1:
+                counts[(word, None)] += 1
+            offset += 1
+    return counts
+
+
+def retrieval_keys(text):
+    return {key for key, _ in retrieval_counts(text)}
+
+
 def search(question, passages, limit=3):
-    """Rank passages by shared terms, reducing the weight of very common words."""
-    query = set(terms(question))
+    """Score each query word or synonym group once per passage."""
+    query = retrieval_keys(question)
     if not query:
         return []
 
-    token_counts = [Counter(terms(passage["text"])) for passage in passages]
-    document_frequency = {
-        word: sum(word in counts for counts in token_counts) for word in query
+    token_counts = [retrieval_counts(passage["text"]) for passage in passages]
+    document_frequency = Counter(
+        feature for counts in token_counts for feature in counts if feature[0] in query
+    )
+    total = len(passages)
+    weights = {
+        feature: 1 + math.log((total + 1) / (frequency + 1))
+        for feature, frequency in document_frequency.items()
     }
     ranked = []
-    total = len(passages)
     for passage, counts in zip(passages, token_counts):
-        score = sum(
-            (1 + math.log(counts[word]))
-            * (1 + math.log((total + 1) / (document_frequency[word] + 1)))
-            for word in query if counts[word]
-        )
+        best_scores = {}
+        for feature, frequency in counts.items():
+            group, _ = feature
+            if feature in weights:
+                score = (1 + math.log(frequency)) * weights[feature]
+                best_scores[group] = max(score, best_scores.get(group, 0))
+        score = math.fsum(best_scores.values())
         if score > 0:
             ranked.append((score, passage))
     ranked.sort(key=lambda item: item[0], reverse=True)

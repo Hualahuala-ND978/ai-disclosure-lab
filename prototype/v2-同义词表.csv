@@ -1,0 +1,62 @@
+﻿标准写法,等价写法,来源说明
+revenue,net sales,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜以利润表的收入合计为准；若另列其他收入，需区分口径
+revenue,net revenues,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜仅用于普通经营收入；净利息收入单列
+revenue,total revenues,审核新增｜通用财务词汇
+revenue,sales,审核新增｜通用财务词汇
+cost of goods sold,COGS,通用财务词汇｜利润表｜Performance Food Group 10-K https://www.sec.gov/Archives/edgar/data/1618673/000161867325000012/pfgc-20250628.htm ｜常见简称
+cost of goods sold,cost of sales,通用财务词汇｜利润表｜Tile Shop Holdings 10-K https://www.sec.gov/Archives/edgar/data/1552800/000155280026000006/c800-20251231x10k.htm ｜以公司列报的销售成本范围为准
+cost of goods sold,cost of products sold,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜用于产品销售成本行
+cost of goods sold,cost of revenues,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜用于收入成本行；科技及服务公司范围可能不同
+operating income,operating profit,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm
+operating income,income from operations,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+net income,net earnings,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜保留合并或归母限定
+net income,net profit,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜保留合并或归母限定
+income before income taxes,pretax income,通用财务词汇｜利润表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜保留持续经营等口径限定
+income before income taxes,earnings before income taxes,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm
+income before income taxes,income before taxes,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+income tax expense,provision for income taxes,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜和现金已付所得税分别核对
+income tax expense,income tax provision,通用财务词汇｜利润表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html
+"selling, general and administrative expenses",SG and A,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜常见简称 ｜v1 搜索词清理写法，原缩写 SG&A。按整串匹配。
+"selling, general and administrative expenses","selling, general and administrative costs",通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm
+research and development expenses,R and D,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜在费用项目的语境使用 ｜v1 搜索词清理写法，原缩写 R&D。按整串匹配。
+research and development expenses,research and development costs,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜在费用项目的语境使用
+depreciation and amortization,D and A,通用财务词汇｜现金流量表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜折旧和摊销合计 ｜v1 搜索词清理写法，原缩写 D&A。按整串匹配。
+earnings per share,EPS,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜如题目指定基本或稀释，须保留限定
+basic earnings per share,basic EPS,通用财务词汇｜利润表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm
+diluted earnings per share,diluted EPS,通用财务词汇｜利润表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+operating margin,operating profit margin,通用财务词汇｜利润表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜百分比口径
+gross margin percentage,gross profit margin,通用财务词汇｜利润表｜Tile Shop Holdings 10-K https://www.sec.gov/Archives/edgar/data/1552800/000155280026000006/c800-20251231x10k.htm ｜百分比口径，和毛利金额分别核对
+"property, plant and equipment",PP and E,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜总额与净额分别核对 ｜v1 搜索词清理写法，原缩写 PP&E。按整串匹配。
+"property, plant and equipment",property and equipment,通用财务词汇｜资产负债表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜总额与净额分别核对
+"property, plant and equipment",PPNE,来自练习题 00302｜题目原写法。它是该题使用的简称，匹配时仍需核对年报中的总额或净额。
+"property, plant and equipment, net",net PP and E,通用财务词汇｜资产负债表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜净额 ｜v1 搜索词清理写法，原缩写 net PP&E。按整串匹配。
+"property, plant and equipment, net",PP and E net,"通用财务词汇｜资产负债表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm ｜净额 ｜v1 搜索词清理写法，原缩写 PP&E, net。按整串匹配。"
+"property, plant and equipment, net","property and equipment, net",通用财务词汇｜资产负债表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜净额
+accounts receivable,A R,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜常见简称 ｜v1 搜索词清理写法，原缩写 A/R。按整串匹配。
+accounts payable,A P,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜常见简称 ｜v1 搜索词清理写法，原缩写 A/P。按整串匹配。
+total current assets,current assets,通用财务词汇｜资产负债表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜仅指流动资产合计口径
+total current liabilities,current liabilities,通用财务词汇｜资产负债表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜仅指流动负债合计口径
+stockholders' equity,shareholders' equity,通用财务词汇｜资产负债表｜SEC 财报指南 https://www.sec.gov/investor/pubs/begfinstmtguide.htm ｜保留归母与含非控股权益的范围
+deferred revenue,unearned revenue,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜用于客户对价先收后确认收入的语境
+current portion of long-term debt,current maturities of long-term debt,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜仅指长期债务的流动部分
+additional paid-in capital,APIC,通用财务词汇｜资产负债表｜FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜常见简称
+capital expenditures,capex,通用财务词汇｜现金流量表｜ExxonMobil 年报 https://www.sec.gov/Archives/edgar/data/34088/000119312525073990/d898774dars.pdf#page=73 ｜以发行人披露的范围为准
+capital expenditures,capital spending,通用财务词汇｜现金流量表｜Sylvamo 10-K https://www.sec.gov/Archives/edgar/data/1856485/000119312526138863/d38225dars.pdf#page=44 ｜仅在现金投资支出语境；核对是否包含其他资本性项目
+capital expenditures,purchases of property and equipment,通用财务词汇｜现金流量表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜仅用于投资活动现金购置行，留意补充披露里的非现金购置
+capital expenditures,"purchases of property, plant and equipment",通用财务词汇｜现金流量表｜Alphabet 10-K 和 FASB GAAP 分类标准 https://fasb.org/page/detail?pageId=%2Fprojects%2FFASB-Taxonomies%2F2025-gaap-financial-reporting-taxonomy.html ｜仅用于投资活动现金购置行
+capital expenditures,"additions to property, plant and equipment",通用财务词汇｜现金流量表｜ExxonMobil 年报 https://www.sec.gov/Archives/edgar/data/34088/000119312525073990/d898774dars.pdf#page=73 ｜用于寻找现金购置行；若公司另有广义 Capex 定义，需核对范围
+cash flow from operating activities,operating cash flow,通用财务词汇｜现金流量表｜P&G 10-K https://www.sec.gov/Archives/edgar/data/80424/000008042425000076/pg-20250630.htm
+cash flow from operating activities,cash flow from operations,通用财务词汇｜现金流量表｜SEC 现金流量表说明 https://www.sec.gov/files/cash-flow-statement-bblocks.pdf
+cash flow from operating activities,net cash provided by operating activities,通用财务词汇｜现金流量表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+cash flow from operating activities,net cash used in operating activities,通用财务词汇｜现金流量表｜SEC 现金流量表说明 https://www.sec.gov/files/cash-flow-statement-bblocks.pdf ｜现金流出列报
+cash flow from investing activities,net cash provided by investing activities,通用财务词汇｜现金流量表｜SEC 现金流量表说明 https://www.sec.gov/files/cash-flow-statement-bblocks.pdf
+cash flow from investing activities,net cash used in investing activities,通用财务词汇｜现金流量表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜现金流出列报
+cash flow from financing activities,net cash provided by financing activities,通用财务词汇｜现金流量表｜SEC 现金流量表说明 https://www.sec.gov/files/cash-flow-statement-bblocks.pdf
+cash flow from financing activities,net cash used in financing activities,通用财务词汇｜现金流量表｜Alphabet 10-K https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm ｜现金流出列报
+free cash flow,FCF,通用财务词汇｜现金流量表｜SEC 非 GAAP 指引 https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations/non-gaap-financial-measures ｜常见简称，核对发行人定义和调整项
+gross profit,gross margin,审核新增｜通用财务词汇
+balance sheet,statement of financial position,审核新增｜通用财务词汇
+income statement,statement of operations,审核新增｜通用财务词汇
+income statement,statement of earnings,审核新增｜通用财务词汇
+income statement,statement of income,审核新增｜通用财务词汇
+cash flow statement,statement of cash flows,审核新增｜通用财务词汇

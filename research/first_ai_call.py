@@ -432,7 +432,7 @@ def segment_profit_answer(passages, report):
 
 
 def filing_evidence(html, report, keywords, *, question="", passages=None):
-    from search_passages import search, terms
+    from search_passages import retrieval_keys, search
 
     if passages is None:
         passages = filed_passages(html, report)
@@ -440,11 +440,11 @@ def filing_evidence(html, report, keywords, *, question="", passages=None):
     amount_question = re.search(r"金额|数额|余额|收入|营收|销售额|成本|费用|amount|balance|revenue|expenses?", question, re.I)
     rate_question = re.search(r"同比|增速|增长率|毛利率|百分点|增长了多少|growth|margin|percent", question, re.I)
     if amount_question and (not rate_question or re.search(r"金额|数额|amount", question, re.I)):
-        query_terms = set(terms(keywords))
+        query_terms = retrieval_keys(keywords)
         candidates = [
             {**item, "text": item["text"] + "\n表格上下文：" + "；".join(item["table_context"])}
             for item in passages
-            if item.get("table_context") and query_terms.intersection(terms(item["table_label"]))
+            if item.get("table_context") and query_terms.intersection(retrieval_keys(item["table_label"]))
         ]
         preferred = search(keywords, candidates, limit=2)
         preferred_ids = {item["id"] for item in preferred}
