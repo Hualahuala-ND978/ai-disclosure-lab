@@ -21,6 +21,17 @@ class RetrievalNormalizationTest(unittest.TestCase):
         self.assertEqual(search("cyclicality", [{"text": "Demand was cyclical."}]),
                          [{"text": "Demand was cyclical."}])
 
+    def test_bm25_ranks_short_liabilities_row_ahead_of_long_narrative(self):
+        query = "total current liabilities"
+        short_row = {"text": "Total current liabilities | 5,466,312 | 4,586,657"}
+        narrative = ("Management reviews current liabilities as part of its annual planning. "
+                     + " ".join(["operations"] * 190))
+        long_paragraph = {"text": narrative}
+        self.assertEqual(len(narrative.split()), 200)
+        self.assertEqual(retrieval_keys(query), {"total current liabilities"})
+        self.assertIn("total current liabilities", retrieval_keys(narrative))
+        self.assertEqual(search(query, [long_paragraph, short_row]), [short_row, long_paragraph])
+
     def test_cost_of_sales_does_not_score_as_revenue(self):
         expense = {"text": "Cost of sales 15,357"}
         revenue = {"text": "Sales 38,655"}

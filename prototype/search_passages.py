@@ -136,7 +136,7 @@ def retrieval_keys(text):
 
 
 def search(question, passages, limit=3):
-    """Score each query word or synonym group once per passage."""
+    """Rank with BM25, keeping only the best score per synonym group."""
     query = retrieval_keys(question)
     if not query:
         return []
@@ -145,18 +145,25 @@ def search(question, passages, limit=3):
     document_frequency = Counter(
         feature for counts in token_counts for feature in counts if feature[0] in query
     )
-    total = len(passages)
+    if not document_frequency:
+        return []
+
+    k1, b = 1.2, 0.75
+    total = len(token_counts)
+    lengths = [sum(counts.values()) for counts in token_counts]
+    average_length = sum(lengths) / total
     weights = {
-        feature: 1 + math.log((total + 1) / (frequency + 1))
+        feature: math.log1p((total - frequency + 0.5) / (frequency + 0.5))
         for feature, frequency in document_frequency.items()
     }
     ranked = []
-    for passage, counts in zip(passages, token_counts):
+    for passage, counts, length in zip(passages, token_counts, lengths):
+        norm = k1 * (1 - b + b * length / average_length)
         best_scores = {}
         for feature, frequency in counts.items():
             group, _ = feature
             if feature in weights:
-                score = (1 + math.log(frequency)) * weights[feature]
+                score = weights[feature] * frequency * (k1 + 1) / (frequency + norm)
                 best_scores[group] = max(score, best_scores.get(group, 0))
         score = math.fsum(best_scores.values())
         if score > 0:
