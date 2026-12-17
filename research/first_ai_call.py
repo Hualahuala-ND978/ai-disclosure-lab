@@ -445,7 +445,7 @@ def filing_evidence(html, report, keywords, *, question="", passages=None):
         else:
             LOGGER.debug("Retrieval passage excluded: filing=%s passage=%s rule=%d",
                          report.get("id"), passage["id"], rule)
-    matches = search(keywords, eligible, limit=6)
+    matches = search(keywords, eligible, limit=15)
     amount_question = re.search(r"金额|数额|余额|收入|营收|销售额|成本|费用|amount|balance|revenue|expenses?", question, re.I)
     rate_question = re.search(r"同比|增速|增长率|毛利率|百分点|增长了多少|growth|margin|percent", question, re.I)
     if amount_question and (not rate_question or re.search(r"金额|数额|amount", question, re.I)):
@@ -457,7 +457,7 @@ def filing_evidence(html, report, keywords, *, question="", passages=None):
         ]
         preferred = search(keywords, candidates, limit=2)
         preferred_ids = {item["id"] for item in preferred}
-        matches = (preferred + [item for item in matches if item["id"] not in preferred_ids])[:6]
+        matches = (preferred + [item for item in matches if item["id"] not in preferred_ids])[:15]
 
     label = filing_label(report)
     blocks = []
