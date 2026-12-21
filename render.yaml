@@ -11,5 +11,7 @@ services:
         sync: false
       - key: SEC_USER_AGENT
         sync: false
-      - key: PREVIEW_PASSWORD
-        generateValue: true
+      - key: BASIC_AUTH_USERNAME
+        sync: false
+      - key: BASIC_AUTH_PASSWORD
+        sync: false

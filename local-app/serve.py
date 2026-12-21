@@ -332,9 +332,12 @@ def revenue_mix_answer(report_path, question):
     return {"answer": answer, "citations": [overview["citation"]]}
 
 
-def handler_for(report_path, key, port, edgar=None, *, public_origin=None, preview_password=None):
+def handler_for(report_path, key, port, edgar=None, *, public_origin=None, basic_auth=None):
     origin = public_origin or f"http://127.0.0.1:{port}"
-    preview_credentials = b64encode(f"***REMOVED***:{preview_password}".encode("utf-8")) if preview_password else None
+    credentials_header = None
+    if basic_auth is not None:
+        username, password = basic_auth
+        credentials_header = b64encode(f"{username}:{password}".encode("utf-8"))
 
     class Handler(BaseHTTPRequestHandler):
         def respond(self, status, body, content_type, *, challenge=False):
@@ -343,7 +346,7 @@ def handler_for(report_path, key, port, edgar=None, *, public_origin=None, previ
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             if challenge:
-                self.send_header("WWW-Authenticate", 'Basic realm="Annual report ***REMOVED***", charset="UTF-8"')
+                self.send_header("WWW-Authenticate", 'Basic realm="Annual report access", charset="UTF-8"')
             self.end_headers()
             self.wfile.write(body)
 
@@ -351,12 +354,12 @@ def handler_for(report_path, key, port, edgar=None, *, public_origin=None, previ
             self.respond(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
         def preview_authorized(self):
-            if preview_credentials is None:
+            if credentials_header is None:
                 return True
             scheme, _, credentials = self.headers.get("Authorization", "").partition(" ")
-            if scheme.lower() == "basic" and compare_digest(credentials.encode("utf-8"), preview_credentials):
+            if scheme.lower() == "basic" and compare_digest(credentials.encode("utf-8"), credentials_header):
                 return True
-            self.respond(401, b"***REMOVED*** sign-in required.", "text/plain; charset=utf-8", challenge=True)
+            self.respond(401, b"Sign-in required.", "text/plain; charset=utf-8", challenge=True)
             return False
 
         def do_GET(self):
@@ -684,7 +687,9 @@ def main():
     parser.add_argument("--company-index", type=Path, help="可选的本地 SEC company_tickers.json")
     args = parser.parse_args()
     public_origin = (os.environ.get("PUBLIC_ORIGIN") or os.environ.get("RENDER_EXTERNAL_URL", "")).strip().rstrip("/")
-    preview_password = os.environ.get("PREVIEW_PASSWORD", "")
+    username = os.environ.get("BASIC_AUTH_USERNAME")
+    password = os.environ.get("BASIC_AUTH_PASSWORD")
+    basic_auth = None
     if args.lan_ip:
         if public_origin:
             parser.error("--lan-ip 与 PUBLIC_ORIGIN 请分别使用。")
@@ -706,8 +711,16 @@ def main():
             )
         except ValueError:
             valid_origin = False
-        if not valid_origin or not preview_password.strip():
-            parser.error("线上试用需要 HTTPS 的 PUBLIC_ORIGIN 与 PREVIEW_PASSWORD。")
+        if not valid_origin:
+            parser.error("公开服务需要 HTTPS 的 PUBLIC_ORIGIN 或 RENDER_EXTERNAL_URL。")
+        if not (username and username.strip() and password and password.strip()):
+            parser.error("公开服务需要同时设置 BASIC_AUTH_USERNAME 和 BASIC_AUTH_PASSWORD。")
+        if ":" in username:
+            parser.error("BASIC_AUTH_USERNAME 不能包含冒号。")
+        basic_auth = (username, password)
+    elif not (username and username.strip() and password and password.strip()):
+        print("本地模式未启用 Basic Auth。公开模式请设置 BASIC_AUTH_USERNAME 和 BASIC_AUTH_PASSWORD。",
+              file=sys.stderr)
     report_path = args.report_html if args.report_html.is_file() else None
     if report_path:
         try:
@@ -730,7 +743,7 @@ def main():
     browser_origin = public_origin or f"http://{host}:{args.port}"
     handler = handler_for(
         report_path, key, args.port, edgar,
-        public_origin=browser_origin, preview_password=preview_password if public_origin else None,
+        public_origin=browser_origin, basic_auth=basic_auth,
     )
     with ThreadingHTTPServer((host, args.port), handler) as server:
         mode = "AI 问答" if key else "检索预览"
