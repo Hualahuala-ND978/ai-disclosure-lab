@@ -20,3 +20,8 @@ logs/
 /research/web-evaluation-*.json
 /results/*
 !/results/README.md
+!/results/final-summary.csv
+!/results/paired-comparison.csv
+!/results/error-diagnosis.csv
+!/results/retrieval-versions.csv
+!/results/frozen-hashes.txt
